@@ -167,7 +167,7 @@ body {
 .icon-btn svg { width: 14px; height: 14px; transition: transform .2s ease; }
 .seg {
   display: inline-flex;
-  margin-top: 10px;
+  margin: 10px 6px 0 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
@@ -346,6 +346,10 @@ details li b { color: var(--fg); font-weight: 500; }
           <button type="button" data-v="1" aria-pressed="false" title="İlk yerleşim: çalışma odası balkon tarafında, yatak odası cadde tarafında">Versiyon 1</button>
           <button type="button" data-v="2" aria-pressed="true" title="Çalışma odası ile yatak odasının eşyaları yer değiştirdi">Versiyon 2</button>
         </div>
+        <div class="seg" role="group" aria-label="Salon koltuğu">
+          <button type="button" data-sofa="230" aria-pressed="true" title="230 cm düz koltuk, tarçın kadife">Koltuk 230</button>
+          <button type="button" data-sofa="L" aria-pressed="false" title="212 × 150 L köşe koltuk, krem kadife">L koltuk 212</button>
+        </div>
       </div>
       <button class="icon-btn" id="collapse" type="button" aria-expanded="true" aria-controls="panelBody" title="Paneli daralt">
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -497,7 +501,18 @@ function inVersion(v, build) {
   furnParent = furniture; buildVer = 0;
   g.traverse(o => { if (o.isMesh) o.userData.ver = v; });
 }
-const isActive = m => !m.userData.ver || m.userData.ver === version;   // mesh
+// Salon koltuğu seçenekleri: her biri kendi grubunda, panelden biri seçilir (iki versiyonda ortak)
+const sofaGroups = { 230: new THREE.Group(), L: new THREE.Group() };
+furniture.add(sofaGroups[230], sofaGroups.L);
+let sofaVar = '230';
+function inSofa(k, build) {
+  const g = sofaGroups[k], prev = furnParent;
+  furnParent = g;
+  build();
+  furnParent = prev;
+  g.traverse(o => { if (o.isMesh) o.userData.sofa = k; });
+}
+const isActive = m => (!m.userData.ver || m.userData.ver === version) && (!m.userData.sofa || m.userData.sofa === sofaVar);   // mesh
 const doorActive = d => !d.ver || d.ver === version;                     // kapı nesnesi
 const nameOf = o => (version === 2 && o.name2) || o.name;
 
@@ -696,6 +711,26 @@ function F(x0, x1, z0, z1, y0, y1, m) {
 function cyl(x, z, r, y0, y1, m, seg = 28) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, seg), m);
   mesh.position.set(x, (y0 + y1) / 2, -z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  furnParent.add(mesh);
+  furnitureMeshes.push(mesh);
+  return mesh;
+}
+// Kenarları yuvarlatılmış kutu (döşemeli mobilya için); tilt: arka-alt kenar çevresinde Z ekseninde eğim
+function soft(x0, x1, z0, z1, y0, y1, m, r = 4, tilt = 0) {
+  r = Math.min(r, (x1 - x0) / 2 - 0.3, (z1 - z0) / 2 - 0.3, (y1 - y0) / 2 - 0.3);
+  const c = r * 0.5, a0 = x0 + r, a1 = x1 - r, b0 = z0 + r, b1 = z1 - r;
+  const sh = new THREE.Shape();
+  sh.moveTo(a0 + c, b0); sh.lineTo(a1 - c, b0); sh.quadraticCurveTo(a1, b0, a1, b0 + c);
+  sh.lineTo(a1, b1 - c); sh.quadraticCurveTo(a1, b1, a1 - c, b1);
+  sh.lineTo(a0 + c, b1); sh.quadraticCurveTo(a0, b1, a0, b1 - c);
+  sh.lineTo(a0, b0 + c); sh.quadraticCurveTo(a0, b0, a0 + c, b0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0 - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 6 });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, y0 + r, 0);
+  if (tilt) { g.translate(-x0, -y0, 0); g.rotateZ(tilt); g.translate(x0, y0, 0); }
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, m);
   mesh.castShadow = mesh.receiveShadow = true;
   furnParent.add(mesh);
   furnitureMeshes.push(mesh);
@@ -1096,11 +1131,35 @@ slidingDoor({ name: 'Cadde cephesi sürgüsü', key: 'bedSlide', c: L.bed.z1 + t
 
 /* ---------- Mobilya (temsili) ---------- */
 // Salon
-F(95, 245, 140, 320, 0.6, 1.6, mat.rug);
+// Salon koltuğu, iki seçenek (panelden seçilir). Halı ve orta sehpa koltuğa göre yer alır.
+// 230: tarçın kadife düz koltuk; derinlik (95), oturma (46) ve sırt (88) yükseklikleri tahmini.
+const SOFA230 = { z0: 136, len: 230, depth: 95 };
+inSofa('230', () => {
+  const { z0, len, depth: D } = SOFA230, z1 = z0 + len, A = 23, zm = (z0 + z1) / 2;
+  const vel = std('#a65e3d', { roughness: 0.92 }), velS = std('#b16848', { roughness: 0.95 });
+  F(95, 245, zm - 90, zm + 90, 0.6, 1.6, mat.rug);                 // halı 150 × 180
+  soft(3, D - 2, z0 + A - 2, z1 - A + 2, 11, 31, vel, 4);           // oturma gövdesi
+  soft(0, 22, z0 + A - 4, z1 - A + 4, 11, 64, vel, 7);              // alçak sırt çerçevesi
+  for (const [b0, b1] of [[z0, z0 + A], [z1 - A, z1]]) {
+    soft(0, D, b0, b1, 11, 58, vel, 8);                             // yuvarlak kolçak gövdesi
+    soft(4, D + 1, b0 - 1.5, b1 + 1.5, 52, 64, vel, 6);             // kolçağın dışa taşan üst kenarı
+  }
+  const half = (len - 2 * A) / 2;
+  for (let k = 0; k < 2; k++) {
+    const b0 = z0 + A + k * half + 0.5, b1 = b0 + half - 1;
+    soft(20, D - 1, b0, b1, 30, 46, velS, 6);                       // oturma minderleri
+    soft(14, 38, b0 + 1, b1 - 1, 44, 88, velS, 11, 0.2);            // yuvarlak, geriye yaslı sırt minderleri
+  }
+  for (const [x, z] of [[8, z0 + 8], [8, z1 - 8], [D - 10, z0 + 8], [D - 10, z1 - 8]]) cyl(x, z, 2, 0, 11, mat.black, 12); // siyah ayaklar
+  // orta sehpa: koltuğun ortasının karşısında
+  F(130, 200, zm - 45, zm + 45, 34, 40, mat.wood);
+  F(136, 194, zm - 39, zm + 39, 0, 34, mat.woodDark);
+});
 // L köşe koltuk 212 × 150: sırtı sol duvarda, şezlong cam tarafında (karşıdan bakınca solda).
 // Ana bölüm derinliği ve şezlong genişliği tahmini (95); krem kadife, ahşap ayaklar.
 const SOFA = { z0: 132, len: 212, depth: 95, chaise: 150, cw: 95 };
-{
+inSofa('L', () => {
+  F(95, 245, 140, 320, 0.6, 1.6, mat.rug);
   const { z0, len, depth: D, chaise: C, cw } = SOFA, z1 = z0 + len, zc = z0 + cw, H0 = 14;
   const fab = std('#d9cfbf', { roughness: 0.95 }), seat = std('#e3dacb', { roughness: 0.95 });
   F(0, D, zc, z1, H0, 40, fab);                          // ana bölüm gövdesi
@@ -1119,10 +1178,10 @@ const SOFA = { z0: 132, len: 212, depth: 95, chaise: 150, cw: 95 };
   F(18, 30, z0 + 22, z0 + 64, 47, 88, std('#8a6a4a'));  // kırlentler
   F(18, 30, z0 + 70, z0 + 108, 47, 82, std('#cfc2ae'));
   F(18, 30, z1 - 62, z1 - 24, 47, 82, std('#c9a24a'));
-}
-// orta sehpa: ana oturma bölümünün önünde, şezlongun yanında
-F(130, 200, 245, 335, 34, 40, mat.wood);
-F(136, 194, 251, 329, 0, 34, mat.woodDark);
+  // orta sehpa: ana oturma bölümünün önünde, şezlongun yanında
+  F(130, 200, 245, 335, 34, 40, mat.wood);
+  F(136, 194, 251, 329, 0, 34, mat.woodDark);
+});
 F(262, 306, 165, 335, 8, 50, mat.white);
 F(300, 304, 195, 305, 85, 152, mat.black);
 // Sol duvarda (cam tarafı) kitaplık; önünde 45° adımlarla dönen tekli koltuk
@@ -1175,7 +1234,7 @@ ball(288, 128, 24, 64, mat.plant);
   // ada tezgah (U'nun alt kolu), sol tezgaha birleşik; salon tarafında tabure çıkıntısı
   F(D, 180, iz0 + 4, iz1 - 4, 0, 86, mat.woodDark);
   F(0, 188, iz0 - 12, iz1, 86, 90, mat.stone);
-  for (const x of [80, 145]) {
+  for (const x of [122, 168]) {
     cyl(x, iz0 - 22, 2.5, 2, 62, mat.black, 12);
     cyl(x, iz0 - 22, 16, 62, 66, mat.wood);
     cyl(x, iz0 - 22, 13, 0, 2, mat.black);
@@ -2073,7 +2132,7 @@ const rowMap = new Map();
 }
 
 /* ---------- Versiyon seçimi (#v1 / #v2 bağlantısı ve tarayıcıda hatırlanır) ---------- */
-const verBtns = [...document.querySelectorAll('.seg button')];
+const verBtns = [...document.querySelectorAll('[data-v]')];
 function initialVersion() {
   if (location.hash === '#v1' || location.hash === '#v2') return location.hash === '#v1' ? 1 : 2;
   try {
@@ -2099,6 +2158,19 @@ function setVersion(v, persist = true) {
   try { history.replaceState(null, '', '#v' + v); } catch (_) { /* yok say */ }
 }
 for (const b of verBtns) b.addEventListener('click', () => setVersion(Number(b.dataset.v)));
+
+/* ---------- Salon koltuğu seçimi (tarayıcıda hatırlanır) ---------- */
+const sofaBtns = [...document.querySelectorAll('[data-sofa]')];
+function setSofa(k, persist = true) {
+  sofaVar = k;
+  for (const [key, g] of Object.entries(sofaGroups)) g.visible = key === k;
+  for (const b of sofaBtns) b.setAttribute('aria-pressed', String(b.dataset.sofa === k));
+  setHover(null);
+  catsOnVersion();
+  if (!persist) return;
+  try { localStorage.setItem('daire-koltuk', k); } catch (_) { /* yok say */ }
+}
+for (const b of sofaBtns) b.addEventListener('click', () => setSofa(b.dataset.sofa));
 window.addEventListener('hashchange', () => {
   if (location.hash === '#v1' || location.hash === '#v2') setVersion(location.hash === '#v1' ? 1 : 2, false);
 });
@@ -2164,14 +2236,16 @@ const inRect = (x, z, r) => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3];
 // Tünekler: kedilerin zıplayıp oturduğu/uyuduğu yüzeyler (ver: 0 ortak, 1/2 versiyona özel)
 const LITTER = [L.balcony.x1 - 56, L.balcony.x1 - 6, L.balcony.z0 + 28, L.balcony.z0 + 66];
 const PERCHES = [
-  { id: 'kanepe', ver: 0, foot: [0, SOFA.depth, SOFA.z0 + SOFA.cw, SOFA.z0 + SOFA.len], top: [26, SOFA.depth - 10, SOFA.z0 + SOFA.cw + 8, SOFA.z0 + SOFA.len - 26], y: 47, rest: true },
-  { id: 'şezlong', ver: 0, foot: [0, SOFA.chaise, SOFA.z0, SOFA.z0 + SOFA.cw], top: [30, SOFA.chaise - 14, SOFA.z0 + 24, SOFA.z0 + SOFA.cw - 10], y: 47, rest: true },
+  { id: 'kanepe', ver: 0, sofa: '230', foot: [0, SOFA230.depth, SOFA230.z0, SOFA230.z0 + SOFA230.len], top: [26, SOFA230.depth - 12, SOFA230.z0 + 28, SOFA230.z0 + SOFA230.len - 28], y: 46, rest: true },
+  { id: 'kanepe', ver: 0, sofa: 'L', foot: [0, SOFA.depth, SOFA.z0 + SOFA.cw, SOFA.z0 + SOFA.len], top: [26, SOFA.depth - 10, SOFA.z0 + SOFA.cw + 8, SOFA.z0 + SOFA.len - 26], y: 47, rest: true },
+  { id: 'şezlong', ver: 0, sofa: 'L', foot: [0, SOFA.chaise, SOFA.z0, SOFA.z0 + SOFA.cw], top: [30, SOFA.chaise - 14, SOFA.z0 + 24, SOFA.z0 + SOFA.cw - 10], y: 47, rest: true },
   { id: 'koltuk', ver: 0, foot: [92, 172, 28, 108], top: [124, 140, 60, 76], y: 48, rest: true },
   { id: 'tırmalama', ver: 0, foot: [TREE.x - 22, TREE.x + 22, TREE.z - 22, TREE.z + 22], top: [TREE.x - 8, TREE.x + 8, TREE.z - 8, TREE.z + 8], y: 78, rest: true },
   { id: 'kum kabı', ver: 0, foot: LITTER, top: [LITTER[0] + 14, LITTER[1] - 14, LITTER[2] + 11, LITTER[3] - 11], y: 9, litter: true },
   { id: 'yatak', ver: 1, foot: [L.bed.x1 - 155, L.bed.x1, L.bed.z0 + 5, L.bed.z0 + 210], top: [L.bed.x1 - 145, L.bed.x1 - 12, L.bed.z0 + 70, L.bed.z0 + 200], y: 54, rest: true },
   { id: 'yatak', ver: 2, foot: [L.study.x1 - 205, L.study.x1, L.study.z0 + 60, L.study.z0 + 215], top: [L.study.x1 - 195, L.study.x1 - 62, L.study.z0 + 70, L.study.z0 + 205], y: 54, rest: true },
 ];
+const perchActive = p => (!p.ver || p.ver === version) && (!p.sofa || p.sofa === sofaVar);
 let scratchCells = [];
 
 function buildCatGrid() {
@@ -2201,7 +2275,7 @@ function buildCatGrid() {
   furniture.traverse(o => { if (o.isMesh && isActive(o)) mark(o, 4); });
   for (const p of PERCHES) {
     p.app = [];
-    if (p.ver && p.ver !== version) continue;
+    if (!perchActive(p)) continue;
     for (let c = 0; c < GN; c++) {
       if (!gWalk[c]) continue;
       const d = rectDist(cX(c), cZ(c), p.foot);
@@ -2430,7 +2504,7 @@ function catsOnVersion() {
   if (!catsReady) return;
   buildCatGrid();
   for (const cat of cats) {
-    const lost = cat.perch && cat.perch.ver && cat.perch.ver !== version;
+    const lost = cat.perch && !perchActive(cat.perch);
     if (lost || (!cat.perch && !passable(cellOf(cat.x, cat.z)))) {
       const c = nearestPassable(cat.x, cat.z);
       cat.x = cX(c); cat.z = cZ(c); cat.y = gY[c]; cat.perch = null;
@@ -2477,7 +2551,7 @@ function decide(cat) {
   }
   const R = reach(cellOf(cat.x, cat.z));
   if (R.cells.length < 4) { cat.tasks.push(T.hold('sit', rand(2, 4))); return; }
-  const rests = PERCHES.filter(p => p.rest && (!p.ver || p.ver === version) && p.app.some(c => R.d[c] >= 0));
+  const rests = PERCHES.filter(p => p.rest && perchActive(p) && p.app.some(c => R.d[c] >= 0));
   const others = cats.filter(o => o !== cat && !o.perch && o.cur?.type !== 'jump' && R.d[cellOf(o.x, o.z)] >= 0);
   const opts = [['wander', 30], ['run', 8], ['sit', 12], ['groom', 8], ['loaf', 7], ['nap', 11], ['perch', 9], ['scratch', 5], ['litter', 4], ['balcony', 7]];
   if (others.length) opts.push(['chase', 10]);
@@ -2755,6 +2829,9 @@ async function start() {
   } catch (_) { /* yazı tipi yüklenemezse sistem yazı tipi kullanılır */ }
   applyTheme();
   setVersion(initialVersion(), false);
+  let sofa0 = '230';
+  try { if (localStorage.getItem('daire-koltuk') === 'L') sofa0 = 'L'; } catch (_) { /* depolama yoksa varsayılan */ }
+  setSofa(sofa0, false);
   // kediler dolaşabilsin diye iki odanın kapısı açık başlar
   for (const n of ['Çalışma odası', 'Yatak odası']) { const d = doorNamed(n); d.target = 1; d.p = 0.999; }
   initCats();
@@ -2765,7 +2842,7 @@ async function start() {
   window.addEventListener('resize', resize);
   clock.getDelta();
   requestAnimationFrame(frame);
-  window.__house = { doors, L, M, goal, view, camera, pickDoor, focusSpace, unfocus, SPACE, get focused() { return focused; }, ghosted, spinners, setVersion, get version() { return version; }, cats, passable, cellOf, PERCHES,
+  window.__house = { doors, L, M, goal, view, camera, pickDoor, focusSpace, unfocus, SPACE, get focused() { return focused; }, ghosted, spinners, setVersion, setSofa, get version() { return version; }, cats, passable, cellOf, PERCHES,
     simulateCats: (sec, dt = 0.05) => { for (let t = 0; t < sec; t += dt) updateCats(dt, clock.elapsedTime + t); } };
 }
 start();
