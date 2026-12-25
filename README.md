@@ -17,7 +17,7 @@ Yerel sunucu isterseniz: `python3 -m http.server` → `http://localhost:8000`.
 | Odaya odaklan | odaya tıklama | dokunma | — |
 | Tüm daireye dön | boş alana ya da başka odaya tıklama | dokunma | Esc |
 | Kapı / dolap / portmanto kapağı aç-kapat | kapıya, kasasına ya da üstündeki lentoya tıklama | dokunma | — |
-| Tekli koltuğu / çalışma sandalyesini (V2) 45° döndür | koltuğa tıklama | dokunma | — |
+| Çalışma sandalyesini (V2) 45° döndür | sandalyeye tıklama | dokunma | — |
 | Kedileri göster / gizle | paneldeki **Kediler** anahtarı | dokunma | — |
 
 Paneldeki **Kapıları aç**, **Üstten bak**, **Sıfırla** düğmeleri ve **Etiketler** / **Mobilya** anahtarları da kullanılabilir.
@@ -91,11 +91,9 @@ eşyaları ve adları yer değiştirir.
 ### Ortak
 
 - **Salon:** sol duvarda 230 cm düz, iki kişilik tarçın kadife koltuk; yuvarlak kolçaklar, iki oturma ve iki
-  yaslanan sırt minderi, siyah ayaklar (derinlik 95, oturma 46, sırt 88 cm kabul edildi). TV ünitesinin tam
-  karşısına ortalı: camdan 135 cm sonra başlar, ada tezgahına 14, taburelere 10 cm kalır. Halı (150 × 180) ve
-  orta sehpa (70 × 90) koltuğa ortalı; sehpa koltuğa 35, TV ünitesine 62 cm. Kitaplık kaldırıldı; cam
-  tarafındaki köşede tıklandıkça 45° dönen tekli koltuk var. Ada tabureleri koltuğa yer açmak için adanın
-  sağ yarısında.
+  yaslanan sırt minderi, siyah ayaklar (derinlik 95, oturma 46, sırt 88 cm kabul edildi). Camdan 100 cm sonra
+  başlar; mutfak tarafında ada tezgahına 50 cm kalır. Halı (150 × 180) ve orta sehpa (70 × 90) koltuğa ortalı;
+  sehpa koltuğa 35, TV ünitesine 62 cm. Kitaplık ve tekli koltuk (berjer) kaldırıldı.
 - **Açık mutfak:** ada tezgah, sol duvar tezgahı ve arka duvar tezgahı birleşik; sağa (salon kapısına) açılan
   U. Sol kolda evye ve üst dolaplar; arka kolda ankastre set (4 gözlü cam seramik ocak, altında 60 cm
   ankastre fırın, ocaktan 65 cm yukarıda bacalı paslanmaz davlumbaz), üst dolap ve buzdolabı.
@@ -116,7 +114,7 @@ duvarlardan kaçınarak yol bulurlar; kapalı kapılardan geçemezler, balkona y
 balkon kapısından) çıkarlar. Kediler dolaşabilsin diye iki odanın kapısı açık başlar.
 
 Davranışlar rastgele seçilir: yürüyerek gezinme, ani koşu, birbirini kovalama (kovalanan kaçar), oturma,
-yalanma, ekmek pozisyonunda yatma, kanepede / tekli koltukta / yatakta / tırmalama direğinin tepesinde
+yalanma, ekmek pozisyonunda yatma, kanepede / yatakta / tırmalama direğinin tepesinde
 şezlongda uyuma, direği tırmalama, kum kabına gitme, balkonda dışarıyı seyretme. Uyurken nefes alır, dururken etrafa
 bakınır ve göz kırparlar. Odaya odaklanıldığında odanın dışındaki kediler de soluklaşır.
 

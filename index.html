@@ -856,30 +856,6 @@ function cabinetDoor({ name, axis, c, a0, a1, hinge, swing, y0, y1, t = 2 }) {
   return door;
 }
 
-/* ---------- Döner tekli koltuk: tıklandıkça 45° döner ---------- */
-const spinners = [];
-function swivelChair({ name, x, z, angle }) {
-  const pivot = new THREE.Group();
-  pivot.position.set(x, 0, -z);
-  pivot.rotation.y = angle;
-  furnParent.add(pivot);
-  const fm = mat.fabric2.clone(), cm = mat.fabric.clone();
-  // yerel +x koltuğun baktığı yön
-  lbox(pivot, -36, 36, 8, 40, -36, 36, fm);       // oturak gövdesi
-  lbox(pivot, -36, -22, 40, 82, -36, 36, fm);     // sırt
-  lbox(pivot, -22, 36, 40, 60, -36, -26, fm);     // kolçaklar
-  lbox(pivot, -22, 36, 40, 60, 26, 36, fm);
-  lbox(pivot, -21, 34, 40, 48, -25, 25, cm);      // minder
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(22, 26, 8, 32), mat.woodDark);
-  base.position.y = 4;
-  base.castShadow = base.receiveShadow = true;
-  pivot.add(base);
-  const sp = { name, pivot, angle, target: angle, mats: [fm, cm] };
-  pivot.traverse(o => { if (o.isMesh) { o.userData.spin = sp; furnitureMeshes.push(o); } });
-  spinners.push(sp);
-  return sp;
-}
-
 /* ---------- Çalışma masası 140 × 60: monitör duvar tarafında ---------- */
 function desk({ x0, x1, z0, z1, wall }) {
   F(x0, x1, z0, z1, 72, 75, mat.woodLight);
@@ -916,6 +892,7 @@ function desk({ x0, x1, z0, z1, wall }) {
 }
 
 /* ---------- Döner çalışma sandalyesi: tıklandıkça 45° döner (yerel +x baktığı yön) ---------- */
+const spinners = [];
 function deskChair({ name, x, z, angle }) {
   const pivot = new THREE.Group();
   pivot.position.set(x, 0, -z);
@@ -1080,9 +1057,9 @@ slidingDoor({ name: 'Cadde cephesi sürgüsü', key: 'bedSlide', c: L.bed.z1 + t
 
 /* ---------- Mobilya (temsili) ---------- */
 // Salon
-// Koltuk: sol duvarda 230 cm tarçın kadife düz koltuk, TV ünitesinin tam karşısına ortalı.
+// Koltuk: sol duvarda 230 cm tarçın kadife düz koltuk, camdan 100 cm sonra başlar.
 // Derinlik (95), oturma (46) ve sırt (88) yükseklikleri tahmini. Halı ve orta sehpa koltuğa göre ortalı.
-const SOFA = { z0: 135, len: 230, depth: 95 };
+const SOFA = { z0: 100, len: 230, depth: 95 };
 {
   const { z0, len, depth: D } = SOFA, z1 = z0 + len, A = 23, zm = (z0 + z1) / 2;
   const vel = std('#a65e3d', { roughness: 0.92 }), velS = std('#b16848', { roughness: 0.95 });
@@ -1106,8 +1083,6 @@ const SOFA = { z0: 135, len: 230, depth: 95 };
 }
 F(262, 306, 165, 335, 8, 50, mat.white);
 F(300, 304, 195, 305, 85, 152, mat.black);
-// Cam tarafındaki köşede 45° adımlarla dönen tekli koltuk
-swivelChair({ name: 'Tekli koltuk', x: 132, z: 68, angle: Math.PI / 4 });
 cyl(288, 128, 13, 0, 36, mat.terracotta);
 ball(288, 128, 24, 64, mat.plant);
 // Açık mutfak: ada tezgah, sol duvar tezgahı ve arka duvar tezgahı birleşik — sağa (+x) açılan U
@@ -1155,7 +1130,7 @@ ball(288, 128, 24, 64, mat.plant);
   // ada tezgah (U'nun alt kolu), sol tezgaha birleşik; salon tarafında tabure çıkıntısı
   F(D, 180, iz0 + 4, iz1 - 4, 0, 86, mat.woodDark);
   F(0, 188, iz0 - 12, iz1, 86, 90, mat.stone);
-  for (const x of [122, 168]) {
+  for (const x of [80, 145]) {
     cyl(x, iz0 - 22, 2.5, 2, 62, mat.black, 12);
     cyl(x, iz0 - 22, 16, 62, 66, mat.wood);
     cyl(x, iz0 - 22, 13, 0, 2, mat.black);
@@ -1892,7 +1867,7 @@ function pickDoor(clientX, clientY) {
   const hit = pick(clientX, clientY);
   return hit ? (hit.object.userData.door || null) : null;
 }
-// Tıklama: kapı/dolap kapağı → aç/kapat · koltuk → 45° döndür · oda → odaklan · odaktayken boş alan ya da başka oda → tüm daire
+// Tıklama: kapı/dolap kapağı → aç/kapat · sandalye → 45° döndür · oda → odaklan · odaktayken boş alan ya da başka oda → tüm daire
 function handleClick(clientX, clientY) {
   const hit = pick(clientX, clientY);
   const door = hit && hit.object.userData.door;
@@ -2146,7 +2121,6 @@ const inRect = (x, z, r) => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3];
 const LITTER = [L.balcony.x1 - 56, L.balcony.x1 - 6, L.balcony.z0 + 28, L.balcony.z0 + 66];
 const PERCHES = [
   { id: 'kanepe', ver: 0, foot: [0, SOFA.depth, SOFA.z0, SOFA.z0 + SOFA.len], top: [26, SOFA.depth - 12, SOFA.z0 + 28, SOFA.z0 + SOFA.len - 28], y: 46, rest: true },
-  { id: 'koltuk', ver: 0, foot: [92, 172, 28, 108], top: [124, 140, 60, 76], y: 48, rest: true },
   { id: 'tırmalama', ver: 0, foot: [TREE.x - 22, TREE.x + 22, TREE.z - 22, TREE.z + 22], top: [TREE.x - 8, TREE.x + 8, TREE.z - 8, TREE.z + 8], y: 78, rest: true },
   { id: 'kum kabı', ver: 0, foot: LITTER, top: [LITTER[0] + 14, LITTER[1] - 14, LITTER[2] + 11, LITTER[3] - 11], y: 9, litter: true },
   { id: 'yatak', ver: 1, foot: [L.bed.x1 - 155, L.bed.x1, L.bed.z0 + 5, L.bed.z0 + 210], top: [L.bed.x1 - 145, L.bed.x1 - 12, L.bed.z0 + 70, L.bed.z0 + 200], y: 54, rest: true },
