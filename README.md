@@ -90,16 +90,12 @@ eşyaları ve adları yer değiştirir.
 
 ### Ortak
 
-- **Salon koltuğu:** paneldeki **Koltuk 230 / L koltuk 212** seçicisiyle iki seçenek arasında geçilir; seçim
-  tarayıcıda hatırlanır ve iki versiyonda da geçerlidir. Halı (150 × 180) ve orta sehpa (70 × 90) koltuğa göre yer alır.
-  - **Koltuk 230** (açılışta seçili): sol duvarda 230 cm düz, iki kişilik tarçın kadife koltuk; yuvarlak kolçaklar,
-    iki oturma ve iki yaslanan sırt minderi, siyah ayaklar. Derinlik 95, oturma 46, sırt 88 cm kabul edildi.
-    Camdan 136 cm sonra başlar; kitaplığa 8, ada tezgahına 14, taburelere 10 cm kalır. Orta sehpa tam karşısında, koltuğa 35 cm.
-  - **L koltuk 212:** 212 × 150 L köşe koltuk (krem kadife, ahşap ayaklı; şezlong cam tarafında, karşıdan
-    bakınca solda; ana bölüm derinliği ve şezlong genişliği 95 cm kabul edildi). Orta sehpa şezlongun yanında.
-- **Salon:** cam tarafındaki sol duvarda 120 × 35 × 200 kitaplık; kitaplığın 40 cm daha önünde tıklandıkça
-  45° dönen tekli koltuk (salona, cama ya da kitaplığa çevrilebilir). Ada tabureleri koltuğa yer açmak için
-  adanın sağ yarısında.
+- **Salon:** sol duvarda 230 cm düz, iki kişilik tarçın kadife koltuk; yuvarlak kolçaklar, iki oturma ve iki
+  yaslanan sırt minderi, siyah ayaklar (derinlik 95, oturma 46, sırt 88 cm kabul edildi). TV ünitesinin tam
+  karşısına ortalı: camdan 135 cm sonra başlar, ada tezgahına 14, taburelere 10 cm kalır. Halı (150 × 180) ve
+  orta sehpa (70 × 90) koltuğa ortalı; sehpa koltuğa 35, TV ünitesine 62 cm. Kitaplık kaldırıldı; cam
+  tarafındaki köşede tıklandıkça 45° dönen tekli koltuk var. Ada tabureleri koltuğa yer açmak için adanın
+  sağ yarısında.
 - **Açık mutfak:** ada tezgah, sol duvar tezgahı ve arka duvar tezgahı birleşik; sağa (salon kapısına) açılan
   U. Sol kolda evye ve üst dolaplar; arka kolda ankastre set (4 gözlü cam seramik ocak, altında 60 cm
   ankastre fırın, ocaktan 65 cm yukarıda bacalı paslanmaz davlumbaz), üst dolap ve buzdolabı.
