@@ -90,8 +90,10 @@ eşyaları ve adları yer değiştirir.
 
 ### Ortak
 
-- **Salon:** cam tarafındaki sol duvarda 120 × 35 × 200 kitaplık; kitaplığın 40 cm daha önünde tıklandıkça
-  45° dönen tekli koltuk (salona, cama ya da kitaplığa çevrilebilir).
+- **Salon:** sol duvarda 212 × 150 L köşe koltuk (krem kadife, ahşap ayaklı; şezlong cam tarafında, karşıdan
+  bakınca solda; ana bölüm derinliği ve şezlong genişliği 95 cm kabul edildi). Önünde, şezlongun yanında
+  70 × 90 orta sehpa. Cam tarafındaki sol duvarda 120 × 35 × 200 kitaplık; kitaplığın 40 cm daha önünde
+  tıklandıkça 45° dönen tekli koltuk (salona, cama ya da kitaplığa çevrilebilir).
 - **Açık mutfak:** ada tezgah, sol duvar tezgahı ve arka duvar tezgahı birleşik; sağa (salon kapısına) açılan
   U. Sol kolda evye ve üst dolaplar; arka kolda ankastre set (4 gözlü cam seramik ocak, altında 60 cm
   ankastre fırın, ocaktan 65 cm yukarıda bacalı paslanmaz davlumbaz), üst dolap ve buzdolabı.
@@ -113,7 +115,7 @@ balkon kapısından) çıkarlar. Kediler dolaşabilsin diye iki odanın kapısı
 
 Davranışlar rastgele seçilir: yürüyerek gezinme, ani koşu, birbirini kovalama (kovalanan kaçar), oturma,
 yalanma, ekmek pozisyonunda yatma, kanepede / tekli koltukta / yatakta / tırmalama direğinin tepesinde
-uyuma, direği tırmalama, kum kabına gitme, balkonda dışarıyı seyretme. Uyurken nefes alır, dururken etrafa
+şezlongda uyuma, direği tırmalama, kum kabına gitme, balkonda dışarıyı seyretme. Uyurken nefes alır, dururken etrafa
 bakınır ve göz kırparlar. Odaya odaklanıldığında odanın dışındaki kediler de soluklaşır.
 
 ### Versiyon 1 — çalışma odası balkon tarafında

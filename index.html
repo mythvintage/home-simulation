@@ -1096,14 +1096,32 @@ slidingDoor({ name: 'Cadde cephesi sürgüsü', key: 'bedSlide', c: L.bed.z1 + t
 /* ---------- Mobilya (temsili) ---------- */
 // Salon
 F(95, 245, 140, 320, 0.6, 1.6, mat.rug);
-F(0, 92, 135, 335, 8, 42, mat.fabric);
-F(0, 22, 135, 335, 42, 82, mat.fabric);
-F(22, 92, 135, 153, 42, 60, mat.fabric);
-F(22, 92, 317, 335, 42, 60, mat.fabric);
-F(24, 88, 155, 234, 42, 50, mat.fabric2);
-F(24, 88, 236, 315, 42, 50, mat.fabric2);
-F(130, 200, 195, 285, 34, 40, mat.wood);
-F(136, 194, 201, 279, 0, 34, mat.woodDark);
+// L köşe koltuk 212 × 150: sırtı sol duvarda, şezlong cam tarafında (karşıdan bakınca solda).
+// Ana bölüm derinliği ve şezlong genişliği tahmini (95); krem kadife, ahşap ayaklar.
+const SOFA = { z0: 132, len: 212, depth: 95, chaise: 150, cw: 95 };
+{
+  const { z0, len, depth: D, chaise: C, cw } = SOFA, z1 = z0 + len, zc = z0 + cw, H0 = 14;
+  const fab = std('#d9cfbf', { roughness: 0.95 }), seat = std('#e3dacb', { roughness: 0.95 });
+  F(0, D, zc, z1, H0, 40, fab);                          // ana bölüm gövdesi
+  F(0, C, z0, zc, H0, 40, fab);                          // şezlong gövdesi
+  F(0, 16, z0, z1, 40, 84, fab);                         // sırt
+  F(0, D, z1 - 19, z1, 40, 62, fab);                     // kolçak (mutfak tarafı)
+  F(16, C - 40, z0, z0 + 15, 40, 60, fab);               // şezlongun dış kolçağı
+  F(16, D - 1, zc, zc + 52, 40, 47, seat);               // oturma minderleri
+  F(16, D - 1, zc + 53, z1 - 19, 40, 47, seat);
+  F(16, D - 1, z0 + 15, zc, 40, 47, seat);               // şezlong minderi ve ucu
+  F(D, C - 1, z0 + 15, zc, 40, 47, seat);
+  for (const [a, b] of [[z0 + 15, zc], [zc + 1, zc + 52], [zc + 53, z1 - 19]]) F(16, 26, a, b, 47, 80, seat); // sırt minderleri
+  for (const [x, z] of [[6, z0 + 6], [6, z1 - 6], [D - 6, z1 - 6], [D - 6, zc + 4], [C - 6, z0 + 6], [C - 6, zc - 6]]) {
+    cyl(x, z, 2.2, 0, H0, mat.wood, 12);                 // ahşap ayaklar
+  }
+  F(18, 30, z0 + 22, z0 + 64, 47, 88, std('#8a6a4a'));  // kırlentler
+  F(18, 30, z0 + 70, z0 + 108, 47, 82, std('#cfc2ae'));
+  F(18, 30, z1 - 62, z1 - 24, 47, 82, std('#c9a24a'));
+}
+// orta sehpa: ana oturma bölümünün önünde, şezlongun yanında
+F(130, 200, 245, 335, 34, 40, mat.wood);
+F(136, 194, 251, 329, 0, 34, mat.woodDark);
 F(262, 306, 165, 335, 8, 50, mat.white);
 F(300, 304, 195, 305, 85, 152, mat.black);
 // Sol duvarda (cam tarafı) kitaplık; önünde 45° adımlarla dönen tekli koltuk
@@ -2145,7 +2163,8 @@ const inRect = (x, z, r) => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3];
 // Tünekler: kedilerin zıplayıp oturduğu/uyuduğu yüzeyler (ver: 0 ortak, 1/2 versiyona özel)
 const LITTER = [L.balcony.x1 - 56, L.balcony.x1 - 6, L.balcony.z0 + 28, L.balcony.z0 + 66];
 const PERCHES = [
-  { id: 'kanepe', ver: 0, foot: [0, 92, 135, 335], top: [30, 84, 162, 308], y: 50, rest: true },
+  { id: 'kanepe', ver: 0, foot: [0, SOFA.depth, SOFA.z0 + SOFA.cw, SOFA.z0 + SOFA.len], top: [26, SOFA.depth - 10, SOFA.z0 + SOFA.cw + 8, SOFA.z0 + SOFA.len - 26], y: 47, rest: true },
+  { id: 'şezlong', ver: 0, foot: [0, SOFA.chaise, SOFA.z0, SOFA.z0 + SOFA.cw], top: [30, SOFA.chaise - 14, SOFA.z0 + 24, SOFA.z0 + SOFA.cw - 10], y: 47, rest: true },
   { id: 'koltuk', ver: 0, foot: [92, 172, 28, 108], top: [124, 140, 60, 76], y: 48, rest: true },
   { id: 'tırmalama', ver: 0, foot: [TREE.x - 22, TREE.x + 22, TREE.z - 22, TREE.z + 22], top: [TREE.x - 8, TREE.x + 8, TREE.z - 8, TREE.z + 8], y: 78, rest: true },
   { id: 'kum kabı', ver: 0, foot: LITTER, top: [LITTER[0] + 14, LITTER[1] - 14, LITTER[2] + 11, LITTER[3] - 11], y: 9, litter: true },
